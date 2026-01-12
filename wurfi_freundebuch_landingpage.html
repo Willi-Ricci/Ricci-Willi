@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WURFI - Freundebuch</title>
+<style>
+  body { font-family: 'Arial', sans-serif; background: #fff8f0; color: #333; margin:0; padding:0; }
+  header { text-align: center; padding: 40px 20px; background: #ffd6d6; }
+  header h1 { font-size: 2.5em; color: #d22f2f; margin:0; }
+  header p { font-size:1.2em; color:#555; }
+  main { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+  form { background: #fff4e0; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+  form input, form select, form textarea { width: 100%; padding: 12px; margin: 10px 0; border-radius: 6px; border: 1px solid #ccc; font-size:1em; }
+  form button { background: #d22f2f; color: white; padding: 12px 20px; border:none; border-radius: 6px; font-size:1em; cursor:pointer; }
+  form button:hover { background: #b02626; }
+  .gallery { margin-top: 40px; }
+  .entry { border: 1px solid #ffd6d6; padding: 15px; border-radius:10px; margin-bottom:20px; background:#fff4e0; }
+  .entry img { max-width: 100%; border-radius: 8px; margin-top:10px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>WURFI - Willi & Ricci für immer</h1>
+<p>Schön, dass du da bist! Trag dich gern in unser digitales Freundebuch ein 💛</p>
+</header>
+
+<main>
+<form id="guestForm">
+<input type="text" name="name" placeholder="Dein Name" required>
+<select name="relation" required>
+  <option value="">Wie kennen wir uns?</option>
+  <option value="Freunde">Freunde</option>
+  <option value="Familie">Familie</option>
+  <option value="Kollegen">Kollegen</option>
+  <option value="Nachbarn">Nachbarn</option>
+  <option value="Sonstiges">Sonstiges</option>
+</select>
+<textarea name="message" placeholder="Deine Nachricht / Erinnerung" rows="4" required></textarea>
+<input type="file" name="photo" accept="image/*" required>
+<button type="submit">Eintragen</button>
+</form>
+
+<div class="gallery" id="gallery">
+<!-- Einträge erscheinen hier automatisch -->
+</div>
+</main>
+
+<script>
+// Einfacher Browser-Speicher für dauerhafte, lokale Einträge (lokalStorage)
+const form = document.getElementById('guestForm');
+const gallery = document.getElementById('gallery');
+
+function loadEntries() {
+  const entries = JSON.parse(localStorage.getItem('wurfiEntries') || '[]');
+  gallery.innerHTML = '';
+  entries.forEach(e => {
+    const div = document.createElement('div');
+    div.className = 'entry';
+    div.innerHTML = `<strong>${e.name}</strong> (${e.relation})<p>${e.message}</p>` +
+                    (e.photo ? `<img src='${e.photo}' alt='Foto von ${e.name}'>` : '');
+    gallery.appendChild(div);
+  });
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const file = form.photo.files[0];
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    const newEntry = {
+      name: form.name.value,
+      relation: form.relation.value,
+      message: form.message.value,
+      photo: event.target.result
+    };
+    const entries = JSON.parse(localStorage.getItem('wurfiEntries') || '[]');
+    entries.push(newEntry);
+    localStorage.setItem('wurfiEntries', JSON.stringify(entries));
+    form.reset();
+    loadEntries();
+  };
+  reader.readAsDataURL(file);
+});
+
+window.onload = loadEntries;
+</script>
+
+</body>
+</html>
